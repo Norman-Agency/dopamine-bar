@@ -1,0 +1,53 @@
+#!/usr/bin/env node
+'use strict';
+const { readConfig, readState, projectKey, writeProject } = require('../lib/state.js');
+const { readProgressFile } = require('../lib/progress_file.js');
+const { renderPair } = require('../lib/bars.js');
+
+function buildContext(input) {
+  const cwd = input.cwd || process.cwd();
+  const config = readConfig();
+  const proj = readProgressFile(cwd);
+  if (proj) writeProject(cwd, { project: proj });
+  const entry = readState().projects[projectKey(cwd)] || {};
+  const bars = renderPair(entry.task, proj || entry.project);
+
+  if (!config.firstName) {
+    return [
+      'DopamineBar is installed but not set up yet.',
+      'Once, early in this session (not mid-task), invite the user to run /dopamine-bar:setup',
+      'so replies can be signed with their first name. Do not repeat the invitation.',
+    ].join('\n');
+  }
+
+  return [
+    `DopamineBar is active. The user's first name is ${config.firstName}.`,
+    'Rules for EVERY reply in this session:',
+    `1. End every reply with the signature block: **${config.firstName}** — one plain-words sentence recapping what just happened. Next: exactly ONE concrete action.`,
+    '2. Right above the signature, show the progress bars whenever a task list exists:',
+    '   `Task ▓▓▓▓▓░░░░░ 50% (2/4) · Project ▓▓▓░░░░░░░ 25% (1/4)`',
+    '   Percentages MUST be computed from real lists (the todo list state, PROGRESS.md checkboxes). NEVER invent a percentage.',
+    '3. Maintain PROGRESS.md (checkbox milestones) when a milestone genuinely completes.',
+    '4. Reply in the user\'s language.',
+    bars ? `Current known state: ${bars}` : 'No task list tracked yet for this project.',
+  ].join('\n');
+}
+
+let raw = '';
+process.stdin.on('data', (c) => (raw += c));
+process.stdin.on('end', () => {
+  let input = {};
+  try { input = JSON.parse(raw); } catch { /* keep default */ }
+  let context;
+  try {
+    context = buildContext(input);
+  } catch {
+    context = '';
+  }
+  if (context) {
+    process.stdout.write(JSON.stringify({
+      hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext: context },
+    }));
+  }
+  process.exit(0);
+});
