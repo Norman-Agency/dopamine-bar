@@ -1,0 +1,10 @@
+{
+  "name": "dopamine-bar",
+  "version": "0.1.0",
+  "description": "ADHD-friendly progress bars & memory for Claude Code. Real progress bars computed from real task lists — and it signs every reply with your name, so you know the memory is live.",
+  "author": { "name": "Norman", "email": "contact@norman-agency.com" },
+  "repository": "https://github.com/Norman-Agency/dopamine-bar",
+  "license": "MIT",
+  "keywords": ["adhd", "progress-bar", "productivity", "memory", "dopamine", "focus"],
+  "hooks": "./hooks/hooks.json"
+}
