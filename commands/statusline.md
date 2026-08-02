@@ -8,7 +8,9 @@ status line by itself — this command does it WITH the user's explicit consent.
 Steps, in order:
 1. Copy `${CLAUDE_PLUGIN_ROOT}/scripts/statusline.js` to `~/.claude/dopamine-bar/statusline.js`
    (create the directory if needed; expand `~` to the real home directory).
-2. Read `~/.claude/settings.json` (create `{}` if missing). Show the user the exact
+2. Read `~/.claude/settings.json` (create `{}` if missing). If the file exists but does
+   not parse as valid JSON, do NOT overwrite it — tell the user it looks corrupted, show
+   them the exact line to add by hand, and stop here. Show the user the exact
    change you are about to make: adding
    `"statusLine": {"type": "command", "command": "node <home>/.claude/dopamine-bar/statusline.js"}`
    (with `<home>` expanded to the absolute path). If a statusLine already exists, show

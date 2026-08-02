@@ -30,8 +30,8 @@ process.stdin.on('end', () => {
   const entry = readJson('state.json', { projects: {} }).projects[key(cwd)] || {};
   const config = readJson('config.json', {});
   const parts = [];
-  if (entry.task && entry.task.total) parts.push('Task ' + bar(entry.task.done, entry.task.total));
-  if (entry.project && entry.project.total) parts.push('Project ' + bar(entry.project.done, entry.project.total));
+  if (entry.task && entry.task.total > 0) parts.push('Task ' + bar(entry.task.done, entry.task.total));
+  if (entry.project && entry.project.total > 0) parts.push('Project ' + bar(entry.project.done, entry.project.total));
   if (config.firstName) parts.push(config.firstName);
   process.stdout.write(parts.length ? parts.join(' · ') : 'DopamineBar — no task list yet');
 });

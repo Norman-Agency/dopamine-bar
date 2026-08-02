@@ -12,7 +12,9 @@ If PROGRESS.md does not exist:
    `# Project progress` followed by the checkboxes.
 
 If PROGRESS.md exists:
-1. Read it, show the current state: X/Y done and the computed percentage.
+1. Read it, show the current state: X/Y done and the computed percentage. If the file
+   contains no checkboxes at all, do not compute any percentage — say no milestones are
+   defined yet and offer to add some.
 2. Check off (`- [x]`) only milestones that are GENUINELY complete; when unsure, ask.
 3. Adding/renaming milestones is allowed; inventing a percentage is not — the
    Project bar is always checked/total from this file.

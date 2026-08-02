@@ -35,6 +35,7 @@ function buildContext(input) {
 
 let raw = '';
 process.stdin.on('data', (c) => (raw += c));
+process.stdin.on('error', () => process.exit(0));
 process.stdin.on('end', () => {
   let input = {};
   try { input = JSON.parse(raw); } catch { /* keep default */ }

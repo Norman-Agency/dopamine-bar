@@ -5,6 +5,7 @@ const { readProgressFile } = require('../lib/progress_file.js');
 
 let raw = '';
 process.stdin.on('data', (c) => (raw += c));
+process.stdin.on('error', () => process.exit(0));
 process.stdin.on('end', () => {
   try {
     const input = JSON.parse(raw);
