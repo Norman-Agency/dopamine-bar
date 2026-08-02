@@ -105,7 +105,8 @@ test('task state from the SAME session is shown (positive control)', () => {
     const result = runHook({ cwd, session_id: 'session-A' }, dataDir);
     assert.strictEqual(result.status, 0);
     const context = additionalContext(result);
-    assert.ok(context.includes('Task') && context.includes('2/4'), `expected task bar, got: ${context}`);
+    const line = stateLine(context);
+    assert.ok(line.includes('Task') && line.includes('2/4'), `expected task bar, got: ${line}`);
     const state = readState(dataDir);
     assert.deepStrictEqual(state.projects[key].task, { done: 2, total: 4 });
   } finally {
@@ -123,7 +124,8 @@ test('missing session_id in the payload is treated as a session change: task is 
     const result = runHook({ cwd }, dataDir); // no session_id at all
     assert.strictEqual(result.status, 0);
     const context = additionalContext(result);
-    assert.ok(!context.includes('Task'), `expected no task bar, got: ${context}`);
+    const line = stateLine(context);
+    assert.ok(!line.includes('Task'), `expected no task bar, got: ${line}`);
     const state = readState(dataDir);
     assert.strictEqual(state.projects[key].task, undefined);
   } finally {
@@ -147,8 +149,8 @@ test('full regression scenario from the bug report: PROGRESS.md gone + brand new
     const result = runHook({ cwd, session_id: 'brand-new-session' }, dataDir);
     assert.strictEqual(result.status, 0);
     const context = additionalContext(result);
-    assert.ok(context.includes('No task list tracked yet for this project.'), `expected the honest fallback line, got: ${context}`);
-    assert.ok(!context.includes('100% (5/5)') && !context.includes('25% (1/4)'), `expected no ghost numbers, got: ${context}`);
+    const line = stateLine(context);
+    assert.strictEqual(line, 'No task list tracked yet for this project.', `expected the honest fallback line, got: ${line}`);
     const state = readState(dataDir);
     assert.strictEqual(state.projects[key].task, undefined);
     assert.strictEqual(state.projects[key].project, undefined);
@@ -168,7 +170,8 @@ test('PROGRESS.md present: project bar reflects the file, not the memorized valu
     const result = runHook({ cwd, session_id: 's1' }, dataDir);
     assert.strictEqual(result.status, 0);
     const context = additionalContext(result);
-    assert.ok(context.includes('Project') && context.includes('2/4'), `expected refreshed project bar, got: ${context}`);
+    const line = stateLine(context);
+    assert.ok(line.includes('Project') && line.includes('2/4'), `expected refreshed project bar, got: ${line}`);
     const state = readState(dataDir);
     assert.deepStrictEqual(state.projects[key].project, { done: 2, total: 4 });
   } finally {
