@@ -1,16 +1,41 @@
 #!/usr/bin/env node
 'use strict';
-const { readConfig, readState, projectKey, writeProject } = require('../lib/state.js');
+process.on('uncaughtException', () => process.exit(0)); // global safety net: module load / stream errors the inner try/catch can't reach
+const { readConfig, readState, projectKey, writeProject, deleteProjectFields } = require('../lib/state.js');
 const { readProgressFile } = require('../lib/progress_file.js');
 const { renderPair } = require('../lib/bars.js');
 
 function buildContext(input) {
   const cwd = input.cwd || process.cwd();
+  const sessionId = input.session_id;
   const config = readConfig();
+
+  // The project bar must always reflect PROGRESS.md right now. The moment the
+  // file disappears, the memorized value must be dropped too — never fall
+  // back to it, or the bar shows a number nothing backs anymore (the "ghost
+  // state" defect).
   const proj = readProgressFile(cwd);
-  if (proj) writeProject(cwd, { project: proj });
+  if (proj) {
+    writeProject(cwd, { project: proj });
+  } else {
+    deleteProjectFields(cwd, ['project']);
+  }
+
   const entry = readState().projects[projectKey(cwd)] || {};
-  const bars = renderPair(entry.task, proj || entry.project);
+
+  // The task bar describes THIS session's todo list only. A task state
+  // written by a previous session must not leak into this one. If there is
+  // no session_id to check against, treat it the same as a session change:
+  // better to show nothing than a number that may not be true anymore.
+  let task = entry.task;
+  if (!sessionId || entry.taskSessionId !== sessionId) {
+    if (entry.task !== undefined || entry.taskSessionId !== undefined) {
+      deleteProjectFields(cwd, ['task', 'taskSessionId']);
+    }
+    task = undefined;
+  }
+
+  const bars = renderPair(task, proj);
 
   if (!config.firstName) {
     return [
@@ -34,6 +59,7 @@ function buildContext(input) {
 }
 
 let raw = '';
+process.stdin.setEncoding('utf8'); // avoid splitting a multi-byte char across chunk boundaries
 process.stdin.on('data', (c) => (raw += c));
 process.stdin.on('error', () => process.exit(0));
 process.stdin.on('end', () => {

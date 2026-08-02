@@ -8,6 +8,10 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'dopabar-'));
 process.env.DOPAMINE_BAR_DATA = tmp;
 const state = require('../lib/state.js');
 
+function cleanup(dir) {
+  fs.rmSync(dir, { recursive: true, force: true });
+}
+
 test('projectKey slugs a windows path', () => {
   assert.strictEqual(state.projectKey('C:\\Users\\bob\\My Proj'), 'c-users-bob-my-proj');
 });
@@ -29,4 +33,8 @@ test('writeProject merges task and project independently', () => {
 test('corrupt state file is tolerated', () => {
   fs.writeFileSync(path.join(tmp, 'state.json'), '{not json');
   assert.deepStrictEqual(state.readState(), { projects: {} });
+});
+
+test.after(() => {
+  cleanup(tmp);
 });

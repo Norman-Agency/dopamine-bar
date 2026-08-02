@@ -53,3 +53,11 @@ test('real signature shapes are recognised', () => {
   assert.strictEqual(hasSignature('all done. Thanks, Norman.', 'Norman'), true);
   assert.strictEqual(hasSignature('tout est fait.\n**Anne-Marie** — resume. Next: go.', 'Anne-Marie'), true);
 });
+test('a word straddling the tail boundary is not mistaken for a signature', () => {
+  const text = 'x'.repeat(500) + 'supernorman';
+  assert.strictEqual(hasSignature(text, 'Norman'), false);
+});
+test('a signature just inside the tail window still counts', () => {
+  const text = 'x'.repeat(500) + '\n**Norman** — recap. Next: go.';
+  assert.strictEqual(hasSignature(text, 'Norman'), true);
+});
