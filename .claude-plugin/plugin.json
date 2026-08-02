@@ -5,6 +5,5 @@
   "author": { "name": "Norman", "email": "contact@norman-agency.com" },
   "repository": "https://github.com/Norman-Agency/dopamine-bar",
   "license": "MIT",
-  "keywords": ["adhd", "progress-bar", "productivity", "memory", "dopamine", "focus"],
-  "hooks": "./hooks/hooks.json"
+  "keywords": ["adhd", "progress-bar", "productivity", "memory", "dopamine", "focus"]
 }
