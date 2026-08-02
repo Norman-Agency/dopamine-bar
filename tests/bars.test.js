@@ -26,3 +26,29 @@ test('renderPair with null project shows task only', () => {
 test('renderPair with both null returns empty string', () => {
   assert.strictEqual(renderPair(null, null), '');
 });
+
+test('renderBar 19/20 (95%) must not show full bar', () => {
+  const result = renderBar(19, 20);
+  assert.ok(result.includes('░'), 'Bar must have at least one empty cell for 95%');
+  assert.ok(result.includes('95%'), 'Should show 95%');
+});
+
+test('renderBar 95/100 (95%) must not show full bar', () => {
+  const result = renderBar(95, 100);
+  assert.ok(result.includes('░'), 'Bar must have at least one empty cell for 95%');
+});
+
+test('renderBar 99/100 (99%) must not show full bar', () => {
+  const result = renderBar(99, 100);
+  assert.ok(result.includes('░'), 'Bar must have at least one empty cell for 99%');
+});
+
+test('renderBar 20/20 (100%) must show full bar', () => {
+  assert.strictEqual(renderBar(20, 20), '▓▓▓▓▓▓▓▓▓▓ 100% (20/20)');
+});
+
+test('renderBar 1/50 (2%) must show at least one filled cell', () => {
+  const result = renderBar(1, 50);
+  assert.ok(result.includes('▓'), 'Bar must have at least one filled cell for 1/50');
+  assert.ok(result.includes('░'), 'Bar must have empty cells for 1/50');
+});

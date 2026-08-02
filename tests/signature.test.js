@@ -50,8 +50,18 @@ test('a name inside a url or path does not count as a signature', () => {
 test('real signature shapes are recognised', () => {
   assert.strictEqual(hasSignature('all done.\n**Norman** — recap. Next: ship it.', 'Norman'), true);
   assert.strictEqual(hasSignature('all done.\nNorman — recap. Next: ship it.', 'Norman'), true);
-  assert.strictEqual(hasSignature('all done. Thanks, Norman.', 'Norman'), true);
   assert.strictEqual(hasSignature('tout est fait.\n**Anne-Marie** — resume. Next: go.', 'Anne-Marie'), true);
+});
+
+// NOTE: this used to assert hasSignature('all done. Thanks, Norman.', 'Norman')
+// === true, back when a bare word-match anywhere in the tail was enough. It
+// no longer holds, on purpose: "Thanks, Norman." has no marker attached to
+// the name (a comma before, a period after — neither is a signature
+// separator) and nothing follows it. That is exactly the "bare mention, no
+// recap/action" shape the structural rule exists to reject — it belongs
+// with the false positives below, not with the real signatures above.
+test('a bare mention of the name with no attached marker is not a signature', () => {
+  assert.strictEqual(hasSignature('all done. Thanks, Norman.', 'Norman'), false);
 });
 test('a word straddling the tail boundary is not mistaken for a signature', () => {
   const text = 'x'.repeat(500) + 'supernorman';
@@ -59,5 +69,61 @@ test('a word straddling the tail boundary is not mistaken for a signature', () =
 });
 test('a signature just inside the tail window still counts', () => {
   const text = 'x'.repeat(500) + '\n**Norman** — recap. Next: go.';
+  assert.strictEqual(hasSignature(text, 'Norman'), true);
+});
+
+// --- Adversarial review follow-up: bare word-match is not a signature. ---
+// A signature has structure: the name touching a marker (asterisks, start
+// of line, or an attached dash/colon), with real recap/action text after it.
+// These four reproduce the false positives from the adversarial review —
+// each is a bare mention of the name, not a signature — and must be false.
+
+test('false positive: name quoted inside a blockquoted log line', () => {
+  const text = 'investigating the failure.\n> Example error log: "user Norman not found"';
+  assert.strictEqual(hasSignature(text, 'Norman'), false);
+});
+
+test('false positive: name alone on the last line, nothing else', () => {
+  const text = 'All done, see the report.\nNorman';
+  assert.strictEqual(hasSignature(text, 'Norman'), false);
+});
+
+test('false positive: name inside a fenced code block', () => {
+  const text = 'All good.\n```js\nconst user = "Norman";\n```';
+  assert.strictEqual(hasSignature(text, 'Norman'), false);
+});
+
+test('false positive: name inside a blockquote citation', () => {
+  const text = 'context.\n> The user Norman reported this issue last week.';
+  assert.strictEqual(hasSignature(text, 'Norman'), false);
+});
+
+// --- Authentic signature shapes, multiple languages, must be recognised. ---
+// The rule is deliberately language-neutral: no keyword like "Next:" is
+// required, only the structural pattern (name + attached marker + trailing
+// text) shared by every real signature the product produces.
+
+test('authentic signature: English, bold name + em dash', () => {
+  const text = 'done.\n**Norman** — recap in one sentence. Next: one action.';
+  assert.strictEqual(hasSignature(text, 'Norman'), true);
+});
+
+test('authentic signature: French, name at line start + em dash', () => {
+  const text = 'fait.\nNorman — récapitulatif en une phrase. Prochaine action : une seule chose.';
+  assert.strictEqual(hasSignature(text, 'Norman'), true);
+});
+
+test('authentic signature: Spanish, leading em dash + colon', () => {
+  const text = 'listo.\n— Norman : resumen. Siguiente: una acción.';
+  assert.strictEqual(hasSignature(text, 'Norman'), true);
+});
+
+test('authentic signature: compound name, bold + em dash', () => {
+  const text = 'tout est fait.\n**Anne-Marie** — done. Next: ship it.';
+  assert.strictEqual(hasSignature(text, 'Anne-Marie'), true);
+});
+
+test('tricky real case: a valid signature followed by a trailing code block', () => {
+  const text = '**Norman** — recap in one sentence. Next: run the tests.\n```js\nconsole.log("ok");\n```';
   assert.strictEqual(hasSignature(text, 'Norman'), true);
 });
