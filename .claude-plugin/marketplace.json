@@ -1,0 +1,12 @@
+{
+  "name": "norman-agency",
+  "owner": { "name": "Norman", "email": "contact@norman-agency.com" },
+  "description": "Norman Agency's personal marketplace of Claude Code plugins.",
+  "plugins": [
+    {
+      "name": "dopamine-bar",
+      "source": ".",
+      "description": "ADHD-friendly progress bars & memory for Claude Code. Real progress bars computed from real task lists — and it signs every reply with your name."
+    }
+  ]
+}
