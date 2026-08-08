@@ -5,6 +5,7 @@
     ],
     "PostToolUse": [
       { "matcher": "TodoWrite", "hooks": [ { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/track_todos.js\"" } ] },
+      { "matcher": "TaskCreate|TaskUpdate", "hooks": [ { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/track_todos.js\"" } ] },
       { "matcher": "Edit|Write|MultiEdit", "hooks": [ { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/track_todos.js\"" } ] }
     ],
     "Stop": [
