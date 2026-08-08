@@ -127,3 +127,23 @@ test('tricky real case: a valid signature followed by a trailing code block', ()
   const text = '**Norman** — recap in one sentence. Next: run the tests.\n```js\nconsole.log("ok");\n```';
   assert.strictEqual(hasSignature(text, 'Norman'), true);
 });
+
+// Real false positive observed in production (2026-08-08): the reply ended
+// with an install-command code block, progress bars, then a valid signature.
+// The 500-char tail window opened INSIDE the closed code block, so the only
+// fence left in the tail was the CLOSING one — which stripNoise misread as
+// an opening fence, swallowing everything after it, signature included. The
+// Stop hook then blocked a correctly signed reply, in a loop.
+test('real bug: tail window opening inside a closed code block must not swallow the signature', () => {
+  const text = [
+    'Install it like this:',
+    '```',
+    'x'.repeat(600), // pushes the opening fence out of the 500-char tail
+    '```',
+    '',
+    'Project ▓▓▓▓▓▓▓▓▓▓ 100 % (9/9)',
+    '',
+    '**Norman** — plugin published. Next: install it.',
+  ].join('\n');
+  assert.strictEqual(hasSignature(text, 'Norman'), true);
+});
